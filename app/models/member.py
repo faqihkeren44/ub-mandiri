@@ -1,0 +1,14 @@
+from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy.sql import func
+from app.core.database import Base
+
+class Member(Base):
+    __tablename__ = "members"
+
+    id = Column(Integer, primary_key=True)
+    member_number = Column(String(20), unique=True, nullable=True)
+    full_name = Column(String(100), nullable=False)
+    identity_number = Column(String(20), unique=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    status = Column(String(20), nullable=False, default="PENDING")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
