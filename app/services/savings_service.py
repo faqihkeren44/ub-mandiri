@@ -21,3 +21,6 @@ def withdraw(db: Session, member_id: int, savings_type: str, amount: float) -> S
         transaction_type="WITHDRAWAL", amount=amount,
     )
     return savings_repository.create(db, record)
+
+def get_balance(db: Session, member_id: int, savings_type: str) -> float:
+    return savings_repository.get_balance(db, member_id, savings_type)
