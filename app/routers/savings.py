@@ -1,0 +1,20 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.core.database import get_db
+from app.schemas.savings import SavingsRequest
+from app.services import savings_service
+
+router = APIRouter(prefix="/savings", tags=["savings"])
+
+@router.post("/deposit")
+def deposit(data: SavingsRequest, db: Session = Depends(get_db)):
+    record = savings_service.deposit(db, data.member_id, data.savings_type, data.amount)
+    return {"id": record.id, "status": "recorded"}
+
+@router.post("/withdraw")
+def withdraw(data: SavingsRequest, db: Session = Depends(get_db)):
+    try:
+        record = savings_service.withdraw(db, data.member_id, data.savings_type, data.amount)
+        return {"id": record.id, "status": "recorded"}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
