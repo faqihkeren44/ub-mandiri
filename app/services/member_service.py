@@ -3,6 +3,7 @@ from app.core.security import hash_password, verify_password
 from app.models.member import Member
 from app.repositories import member_repository
 from app.schemas.member import MemberCreate
+from datetime import datetime
 
 def register_member(db: Session, data: MemberCreate) -> Member:
     if member_repository.get_by_identity_number(db, data.identity_number):
@@ -18,4 +19,35 @@ def authenticate_member(db: Session, identity_number: str, password: str) -> Mem
     member = member_repository.get_by_identity_number(db, identity_number)
     if not member or not verify_password(password, member.hashed_password):
         raise ValueError("Nomor identitas atau password salah")
+    return member
+
+def list_pending_members(db: Session) -> list[Member]:
+    return member_repository.list_by_status(db, "PENDING")
+
+def generate_member_number(db: Session) -> str:
+    year = datetime.utcnow().year
+    count = len(member_repository.list_by_status(db, "ACTIVE")) + 1
+    return f"UB{year}-{count:03d}"
+
+def approve_member(db: Session, member_id: int) -> Member:
+    member = member_repository.get_by_id(db, member_id)
+    if not member:
+        raise ValueError("Anggota tidak ditemukan")
+    if member.status != "PENDING":
+        raise ValueError("Anggota ini sudah diproses sebelumnya")
+    member.member_number = generate_member_number(db)
+    member.status = "ACTIVE"
+    db.commit()
+    db.refresh(member)
+    return member
+
+def reject_member(db: Session, member_id: int) -> Member:
+    member = member_repository.get_by_id(db, member_id)
+    if not member:
+        raise ValueError("Anggota tidak ditemukan")
+    if member.status != "PENDING":
+        raise ValueError("Anggota ini sudah diproses sebelumnya")
+    member.status = "REJECTED"
+    db.commit()
+    db.refresh(member)
     return member
