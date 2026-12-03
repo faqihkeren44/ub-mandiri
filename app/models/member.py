@@ -14,3 +14,4 @@ class Member(Base):
     hashed_password = Column(String(255), nullable=False)
     status = Column(SQLEnum(MemberStatus, name="member_status_enum"), nullable=False, default=MemberStatus.PENDING)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
