@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from passlib.context import CryptContext
 from fastapi import Depends, HTTPException
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
 from app.core.config import settings
 
@@ -18,10 +18,11 @@ def create_access_token(subject: str) -> str:
     expire = datetime.utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
     return jwt.encode({"sub": subject, "exp": expire}, settings.secret_key, algorithm="HS256")
 
-# OAuth2PasswordBearer token JWT admin
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/admin/login")
+# Cek token JWT admin
+bearer_scheme = HTTPBearer()
 
-def get_current_admin_id(token: str = Depends(oauth2_scheme)) -> int:
+def get_current_admin_id(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)) -> int:
+    token = credentials.credentials
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
         subject = payload.get("sub", "")
