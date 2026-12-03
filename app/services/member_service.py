@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from app.core.security import hash_password, verify_password
-from app.models.member import Member
-from app.repositories import member_repository
+from app.models.member import Member, MemberStatus
+from app.repositories import member_repository, audit_log_repository
 from app.schemas.member import MemberCreate
 from datetime import datetime
 
@@ -29,14 +29,23 @@ def generate_member_number(db: Session) -> str:
     count = len(member_repository.list_by_status(db, "ACTIVE")) + 1
     return f"UB{year}-{count:03d}"
 
-def approve_member(db: Session, member_id: int) -> Member:
+def approve_member(db: Session, member_id: int, actor_user_id: int) -> Member:
     member = member_repository.get_by_id(db, member_id)
     if not member:
         raise ValueError("Anggota tidak ditemukan")
-    if member.status != "PENDING":
+    if member.status != MemberStatus.PENDING:
         raise ValueError("Anggota ini sudah diproses sebelumnya")
+
+    old_status = member.status
     member.member_number = generate_member_number(db)
-    member.status = "ACTIVE"
+    member.status = MemberStatus.ACTIVE
+    db.flush()
+
+    audit_log_repository.create(
+        db, user_id=actor_user_id, action="APPROVE", entity="member", entity_id=member.id,
+        old_value={"status": old_status.value},
+        new_value={"status": member.status.value, "member_number": member.member_number},
+    )
     db.commit()
     db.refresh(member)
     return member
