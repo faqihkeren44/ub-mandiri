@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from app.core.security import hash_password, verify_password
 from app.models.member import Member, MemberStatus
+from app.models.counter import MemberNumberCounter
 from app.repositories import member_repository, audit_log_repository
 from app.schemas.member import MemberCreate
 from datetime import datetime
@@ -26,8 +28,15 @@ def list_pending_members(db: Session) -> list[Member]:
 
 def generate_member_number(db: Session) -> str:
     year = datetime.utcnow().year
-    count = len(member_repository.list_by_status(db, "ACTIVE")) + 1
-    return f"UB{year}-{count:03d}"
+    counter = db.execute(
+        select(MemberNumberCounter).where(MemberNumberCounter.year == year).with_for_update()
+    ).scalar_one_or_none()
+    if counter is None:
+        counter = MemberNumberCounter(year=year, last_number=0)
+        db.add(counter)
+        db.flush()
+    counter.last_number += 1
+    return f"UB{year}-{counter.last_number:03d}"
 
 def approve_member(db: Session, member_id: int, actor_user_id: int) -> Member:
     member = member_repository.get_by_id(db, member_id)
