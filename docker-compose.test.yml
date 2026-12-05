@@ -1,0 +1,46 @@
+services:
+  test-db:
+    image: postgres:16-alpine
+    container_name: koperasi-test-db
+    environment:
+      POSTGRES_DB: koperasi_test
+      POSTGRES_USER: koperasi_test
+      POSTGRES_PASSWORD: test_only_password
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U koperasi_test -d koperasi_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - koperasi_test_data:/var/lib/postgresql/data
+    networks:
+      - koperasi-test-network
+
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: koperasi-test-runner
+    environment:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg2://koperasi_test:test_only_password@test-db:5432/koperasi_test
+      SECRET_KEY: test-secret-key-change-for-local-test-only
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+    depends_on:
+      test-db:
+        condition: service_healthy
+    networks:
+      - koperasi-test-network
+    command: >
+      sh -c "python -c 'import os; url = os.environ[\"DATABASE_URL\"]; assert \"koperasi_test\" in url and \"test-db\" in url and \"supabase\" not in url, f\"Unsafe DATABASE_URL: {url}\"' &&
+             alembic upgrade head &&
+             pytest -q"
+
+volumes:
+  koperasi_test_data:
+
+networks:
+  koperasi-test-network:
+    driver: bridge
