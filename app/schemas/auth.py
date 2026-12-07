@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 class LoginRequest(BaseModel):
-    identity_number: str
+    username: str
     password: str
 
 class LoginResponse(BaseModel):

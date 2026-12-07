@@ -1,13 +1,16 @@
-# tests/factories/member_factory.py
-from app.models.member import Member
+from uuid import uuid4
 from app.models.enums import MemberStatus
+from app.models.member import Member
+
+def _unique_identity_number() -> str:
+    return f"{uuid4().int % (10**16):016d}"
 
 def create_pending_member(db, user, **overrides):
     data = {
         "user_id": user.id,
         "status": MemberStatus.PENDING,
         "full_name": "Test Member",
-        "identity_number": "1234567890123456",
+        "identity_number": _unique_identity_number(),
     }
     data.update(overrides)
 
