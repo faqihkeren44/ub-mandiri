@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.models.member import Member
 from app.models.enums import MemberStatus
@@ -38,3 +39,7 @@ def get_active_member(db: Session, member_id: int) -> Member | None:
         )
         .first()
     )
+
+def get_by_id_for_update(db: Session, member_id: int) -> Member | None:
+    stmt = select(Member).where(Member.id == member_id).with_for_update()
+    return db.execute(stmt).scalar_one_or_none()
