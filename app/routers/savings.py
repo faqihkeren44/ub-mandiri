@@ -23,11 +23,8 @@ def withdraw(
     db: Session = Depends(get_db),
     actor_id: int = Depends(require_permission('savings.withdraw')),
 ):
-    try:
-        record = savings_service.withdraw(db, data.member_id, data.savings_type, data.amount)
-        return {"id": record.id, "status": "recorded"}
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    record = savings_service.withdraw(db, data.member_id, data.savings_type, data.amount)
+    return {"id": record.id, "status": "recorded"}
     
 @router.get("/balance", response_model=BalanceResponse)
 def get_balance(member_id: int, savings_type: SavingsType, db: Session = Depends(get_db)):
