@@ -27,3 +27,14 @@ def get_by_id(db: Session, member_id: int) -> Member | None:
 
 def list_all(db: Session) -> list[Member]:
     return db.query(Member).filter(Member.deleted_at.is_(None)).all()
+
+def get_active_member(db: Session, member_id: int) -> Member | None:
+    return (
+        db.query(Member)
+        .filter(
+            Member.id == member_id,
+            Member.status == MemberStatus.ACTIVE,
+            Member.deleted_at.is_(None),
+        )
+        .first()
+    )
