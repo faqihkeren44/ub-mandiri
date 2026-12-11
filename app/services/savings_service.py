@@ -1,4 +1,5 @@
 from decimal import Decimal
+from dataclasses import dataclass
 from sqlalchemy.orm import Session
 from app.models.savings import SavingsRecord
 from app.models.enums import SavingsType, TransactionType, MemberStatus
@@ -78,3 +79,21 @@ def withdraw(db, member_id: int, savings_type: SavingsType, amount: Decimal, act
 
 def get_balance(db: Session, member_id: int, savings_type: SavingsType) -> float:
     return savings_repository.get_balance(db, member_id, savings_type)
+
+@dataclass
+class OwnBalanceResult:
+    member_id: int
+    balance: Decimal
+
+def get_own_balance(db, actor_user_id: int, savings_type: SavingsType) -> OwnBalanceResult:
+    member = member_repository.get_by_user_id(db, actor_user_id)
+    if member is None:
+        raise MemberNotActiveError('Anggota tidak ditemukan untuk akun ini')
+    balance = savings_repository.get_balance(db, member.id, savings_type)
+    return OwnBalanceResult(member_id=member.id, balance=balance)
+
+def get_member_balance(db, member_id: int, savings_type: SavingsType) -> Decimal:
+    return savings_repository.get_balance(db, member_id, savings_type)
+
+def get_history(db, member_id: int, savings_type: SavingsType | None, limit: int, offset: int):
+    return savings_repository.list_history(db, member_id, savings_type, limit, offset)

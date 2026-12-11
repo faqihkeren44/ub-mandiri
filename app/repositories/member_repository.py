@@ -43,3 +43,10 @@ def get_active_member(db: Session, member_id: int) -> Member | None:
 def get_by_id_for_update(db: Session, member_id: int) -> Member | None:
     stmt = select(Member).where(Member.id == member_id).with_for_update()
     return db.execute(stmt).scalar_one_or_none()
+
+def get_by_user_id(db: Session, user_id: int) -> Member | None:
+    return (
+        db.query(Member)
+        .filter(Member.user_id == user_id, Member.deleted_at.is_(None))
+        .first()
+    )

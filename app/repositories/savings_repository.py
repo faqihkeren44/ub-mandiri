@@ -21,3 +21,14 @@ def get_balance(db: Session, member_id: int, savings_type: SavingsType) -> float
         SavingsRecord.transaction_type == TransactionType.WITHDRAWAL,
     ).scalar()
     return float(deposits - withdrawals)
+
+def list_history(db: Session, member_id: int, savings_type: SavingsType | None = None, limit: int = 20, offset: int = 0):
+    query = db.query(SavingsRecord).filter(SavingsRecord.member_id == member_id)
+    if savings_type is not None:
+        query = query.filter(SavingsRecord.savings_type == savings_type)
+    return (
+        query.order_by(SavingsRecord.created_at.desc(), SavingsRecord.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
