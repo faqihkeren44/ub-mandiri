@@ -1,14 +1,40 @@
+from decimal import Decimal
 from sqlalchemy.orm import Session
+from app.core.exceptions import MemberNotActiveError
 from app.models.savings import SavingsRecord
 from app.models.enums import SavingsType, TransactionType
-from app.repositories import savings_repository
+from app.repositories import member_repository, savings_repository, audit_log_repository
 
-def deposit(db: Session, member_id: int, savings_type: SavingsType, amount: float) -> SavingsRecord:
-    record = SavingsRecord(
-        member_id=member_id, savings_type=savings_type,
-        transaction_type=TransactionType.DEPOSIT, amount=amount,
-    )
-    return savings_repository.create(db, record)
+def deposit(db, member_id: int, savings_type: SavingsType, amount: Decimal, actor_user_id: int) -> SavingsRecord:
+    member = member_repository.get_active_member(db, member_id)
+    if member is None:
+        raise MemberNotActiveError('Anggota tidak aktif atau tidak ditemukan')
+
+    try:
+        record = SavingsRecord(
+            member_id=member.id,
+            savings_type=savings_type,
+            transaction_type=TransactionType.DEPOSIT, 
+            amount=amount,
+        )
+        db.add(record)
+        db.flush()
+
+        audit_log_repository.create(
+            db, user_id=actor_user_id, action='DEPOSIT',
+            entity='savings_record', entity_id=record.id,
+            new_value={
+                'member_id': member.id,
+                'savings_type': savings_type.value,
+                'amount': str(amount),
+            },
+        )
+        db.commit()
+        db.refresh(record)
+        return record
+    except Exception:
+        db.rollback()
+        raise
 
 def withdraw(db: Session, member_id: int, savings_type: SavingsType, amount: float) -> SavingsRecord:
     if savings_type == SavingsType.WAJIB:
