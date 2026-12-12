@@ -14,7 +14,7 @@ def deposit(
     db: Session = Depends(get_db),
     actor_id: int = Depends(require_permission('savings.deposit')),
 ):
-    record = savings_service.deposit(db, data.member_id, data.savings_type, data.amount)
+    record = savings_service.deposit(db, data.member_id, data.savings_type, data.amount, actor_user_id=actor_id)
     return {"id": record.id, "status": "recorded"}
 
 @router.post("/withdraw")
@@ -23,7 +23,7 @@ def withdraw(
     db: Session = Depends(get_db),
     actor_id: int = Depends(require_permission('savings.withdraw')),
 ):
-    record = savings_service.withdraw(db, data.member_id, data.savings_type, data.amount)
+    record = savings_service.withdraw(db, data.member_id, data.savings_type, data.amount, actor_user_id=actor_id)
     return {"id": record.id, "status": "recorded"}
 
 @router.get('/balance/me', response_model=BalanceResponse)

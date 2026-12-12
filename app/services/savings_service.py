@@ -11,16 +11,15 @@ from app.core.exceptions import (
 )
 
 def deposit(db, member_id: int, savings_type: SavingsType, amount: Decimal, actor_user_id: int) -> SavingsRecord:
+    savings_type = SavingsType(savings_type)
     member = member_repository.get_active_member(db, member_id)
     if member is None:
         raise MemberNotActiveError('Anggota tidak aktif atau tidak ditemukan')
 
     try:
         record = SavingsRecord(
-            member_id=member.id,
-            savings_type=savings_type,
-            transaction_type=TransactionType.DEPOSIT, 
-            amount=amount,
+            member_id=member.id, savings_type=savings_type,
+            transaction_type=TransactionType.DEPOSIT, amount=amount,
         )
         db.add(record)
         db.flush()
@@ -42,6 +41,7 @@ def deposit(db, member_id: int, savings_type: SavingsType, amount: Decimal, acto
         raise
 
 def withdraw(db, member_id: int, savings_type: SavingsType, amount: Decimal, actor_user_id: int) -> SavingsRecord:
+    savings_type = SavingsType(savings_type)
     try:
         member = member_repository.get_by_id_for_update(db, member_id)
         if member is None or member.status != MemberStatus.ACTIVE or member.deleted_at is not None:
