@@ -11,32 +11,43 @@ from app.models.role import Role, user_roles
 from app.models.user import User
 from app.repositories import audit_log_repository, member_repository
 from app.schemas.member import MemberCreate
+from app.core.exceptions import (
+    DuplicateIdentityNumberError,
+    DuplicateUsernameError,
+    MemberNotFoundError,
+    MemberAlreadyProcessedError,
+)
 
 def register_member(db: Session, data: MemberCreate) -> Member:
     if member_repository.get_by_identity_number(db, data.identity_number):
-        raise ValueError("Nomor identitas sudah terdaftar")
-
+        raise DuplicateIdentityNumberError("Nomor identitas sudah terdaftar")
     username = getattr(data, "username", None) or data.identity_number
     if db.query(User).filter(User.username == username).first():
-        raise ValueError("Username sudah terdaftar")
+        raise DuplicateUsernameError("Username sudah terdaftar")
 
-    user = User(username=username, hashed_password=hash_password(data.password))
-    db.add(user)
-    db.flush()
+    try:
+        user = User(username=username, hashed_password=hash_password(data.password))
+        db.add(user)
+        db.flush()
 
-    role_anggota = db.query(Role).filter(Role.code == "ANGGOTA").first()
-    if role_anggota is not None:
-        db.execute(
-            user_roles.insert().values(user_id=user.id, role_id=role_anggota.id)
+        role_anggota = db.query(Role).filter(Role.code == "ANGGOTA").first()
+        if role_anggota is not None:
+            db.execute(user_roles.insert().values(user_id=user.id, role_id=role_anggota.id))
+
+        member = Member(
+            user_id=user.id,
+            full_name=data.full_name,
+            identity_number=data.identity_number,
+            status=MemberStatus.PENDING,
         )
+        member = member_repository.create(db, member)
 
-    member = Member(
-        user_id=user.id,
-        full_name=data.full_name,
-        identity_number=data.identity_number,
-        status=MemberStatus.PENDING,
-    )
-    return member_repository.create(db, member)
+        db.commit()
+        db.refresh(member)
+        return member
+    except Exception:
+        db.rollback()
+        raise
 
 def authenticate_member(db: Session, identity_number: str, password: str) -> Member:
     member = member_repository.get_by_identity_number(db, identity_number)
@@ -49,11 +60,8 @@ def authenticate_member(db: Session, identity_number: str, password: str) -> Mem
 def list_pending_members(db: Session) -> list[Member]:
     return member_repository.list_by_status(db, "PENDING")
 
-def list_members(db: Session) -> list[Member]:
-    return member_repository.list_all(db)
-
 def generate_member_number(db: Session) -> str:
-    year = datetime.utcnow().year
+    year = datetime.now(timezone.utc).year
     counter = db.execute(
         select(MemberNumberCounter).where(MemberNumberCounter.year == year).with_for_update()
     ).scalar_one_or_none()
@@ -67,9 +75,9 @@ def generate_member_number(db: Session) -> str:
 def approve_member(db: Session, member_id: int, actor_user_id: int) -> Member:
     member = member_repository.get_by_id(db, member_id)
     if not member:
-        raise ValueError("Anggota tidak ditemukan")
+        raise MemberNotFoundError("Anggota tidak ditemukan")
     if member.status != MemberStatus.PENDING:
-        raise ValueError("Anggota ini sudah diproses sebelumnya")
+        raise MemberAlreadyProcessedError("Anggota ini sudah diproses sebelumnya")
 
     old_status = member.status
     member.member_number = generate_member_number(db)
@@ -92,9 +100,9 @@ def approve_member(db: Session, member_id: int, actor_user_id: int) -> Member:
 def reject_member(db: Session, member_id: int, actor_user_id: int) -> Member:
     member = member_repository.get_by_id(db, member_id)
     if member is None or member.deleted_at is not None:
-        raise ValueError("Anggota tidak ditemukan")
+        raise MemberNotFoundError("Anggota tidak ditemukan")
     if member.status != MemberStatus.PENDING:
-        raise ValueError("Anggota ini sudah diproses sebelumnya")
+        raise MemberAlreadyProcessedError("Anggota ini sudah diproses sebelumnya")
 
     old_status = member.status
     try:
@@ -116,7 +124,7 @@ def reject_member(db: Session, member_id: int, actor_user_id: int) -> Member:
 def soft_delete_member(db: Session, member_id: int, actor_user_id: int | None = None) -> None:
     member = member_repository.get_by_id(db, member_id)
     if member is None or member.deleted_at is not None:
-        raise ValueError("Anggota tidak ditemukan")
+        raise MemberNotFoundError("Anggota tidak ditemukan")
 
     try:
         member.deleted_at = func.now()
@@ -132,3 +140,20 @@ def soft_delete_member(db: Session, member_id: int, actor_user_id: int | None = 
     except Exception:
         db.rollback()
         raise
+
+def get_own_profile(db: Session, actor_user_id: int) -> Member:
+    member = member_repository.get_by_user_id(db, actor_user_id)
+    if member is None:
+        raise MemberNotFoundError("Profil anggota tidak ditemukan untuk akun ini")
+    return member
+
+def get_member_profile(db: Session, member_id: int) -> Member:
+    member = member_repository.get_by_id(db, member_id)
+    if member is None or member.deleted_at is not None:
+        raise MemberNotFoundError("Anggota tidak ditemukan")
+    return member
+
+def list_members(
+    db: Session, skip: int = 0, limit: int = 20, search: str | None = None
+) -> tuple[list[Member], int]:
+    return member_repository.list_members(db, skip, limit, search)

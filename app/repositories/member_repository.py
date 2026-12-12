@@ -5,8 +5,7 @@ from app.models.enums import MemberStatus
 
 def create(db: Session, member: Member) -> Member:
     db.add(member)
-    db.commit()
-    db.refresh(member)
+    db.flush()
     return member
 
 def get_by_identity_number(db: Session, identity_number: str) -> Member | None:
@@ -50,3 +49,16 @@ def get_by_user_id(db: Session, user_id: int) -> Member | None:
         .filter(Member.user_id == user_id, Member.deleted_at.is_(None))
         .first()
     )
+
+def list_members(
+    db: Session, skip: int = 0, limit: int = 20, search: str | None = None
+) -> tuple[list[Member], int]:
+    query = db.query(Member).filter(Member.deleted_at.is_(None))
+    if search:
+        pattern = f"%{search}%"
+        query = query.filter(
+            (Member.full_name.ilike(pattern)) | (Member.member_number.ilike(pattern))
+        )
+    total = query.count()
+    items = query.order_by(Member.created_at.desc()).offset(skip).limit(limit).all()
+    return items, total

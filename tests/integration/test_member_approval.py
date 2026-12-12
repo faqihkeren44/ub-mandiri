@@ -4,6 +4,7 @@ from app.models.audit_log import AuditLog
 from app.services.member_service import approve_member, reject_member
 from tests.factories.user_factory import create_user
 from tests.factories.member_factory import create_pending_member
+from app.core.exceptions import MemberAlreadyProcessedError, MemberNotFoundError
 
 @pytest.mark.integration
 def test_approve_member_changes_status_and_creates_audit_log(db_session):
@@ -80,12 +81,12 @@ def test_approve_already_processed_member_is_rejected(db_session):
     )
     db_session.flush()
 
-    with pytest.raises(ValueError, match="sudah diproses"):
+    with pytest.raises(MemberAlreadyProcessedError, match="sudah diproses"):
         approve_member(db_session, member.id, actor_user_id=actor.id)
 
 @pytest.mark.integration
 def test_approve_unknown_member_raises_error(db_session):
     actor = create_user(db_session, username="actor-missing-member")
 
-    with pytest.raises(ValueError, match="tidak ditemukan"):
+    with pytest.raises(MemberNotFoundError, match="tidak ditemukan"):
         approve_member(db_session, 99999999, actor_user_id=actor.id)

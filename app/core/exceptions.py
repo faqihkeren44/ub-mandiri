@@ -6,22 +6,32 @@ class AppError(Exception):
         self.message = message
         super().__init__(message)
 
-
 class MemberNotActiveError(AppError):
     pass
-
 
 class SavingsRecordNotFoundError(AppError):
     pass
 
-
 class InsufficientBalanceError(AppError):
     pass
-
 
 class WithdrawalNotAllowedError(AppError):
     pass
 
-
 class InvalidAmountError(AppError):
     pass
+
+class DuplicateIdentityNumberError(AppError):
+    pass
+
+class DuplicateUsernameError(AppError):
+    pass
+
+class MemberNotFoundError(AppError):
+    pass
+
+class MemberAlreadyProcessedError(AppError):
+    pass
+
+class InvalidCredentialsError(AppError):
+    status_code = 401

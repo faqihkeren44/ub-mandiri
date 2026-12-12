@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koperasi Prototype — Portal Anggota & Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <!-- TOPBAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-slate-900">Koperasi Prototype</h1>
+        <p id="session-info" class="text-xs text-slate-500">Mode Tamu — Silakan login atau daftar anggota</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="token-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">
+          Belum Login
+        </span>
+        <button id="btn-logout" onclick="logout()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-medium">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- ==================== 1. AUTH: LOGIN & REGISTRASI ==================== -->
+    <section id="auth-section" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- LOGIN -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Login Akun</h2>
+          <p class="text-xs text-slate-500">Masuk menggunakan username / nomor identitas dan password.</p>
+        </div>
+        <form id="login-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Username / Nomor Identitas</label>
+            <input id="login-username" type="text" required placeholder="Contoh: admin atau 3201..."
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+            <input id="login-password" type="password" required placeholder="Masukkan password"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm transition">
+            Masuk
+          </button>
+        </form>
+        <p id="login-msg" class="text-xs font-medium min-h-[1rem]"></p>
+      </div>
+
+      <!-- REGISTRASI ANGGOTA BARU -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Registrasi Anggota Baru</h2>
+          <p class="text-xs text-slate-500">Akun baru akan berstatus <span class="font-semibold">PENDING</span> hingga disetujui pengurus.</p>
+        </div>
+        <form id="register-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="reg-full-name" type="text" required placeholder="Nama lengkap sesuai identitas"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Nomor Identitas (NIK / NIM)</label>
+            <input id="reg-identity-number" type="text" required placeholder="Nomor identitas unik"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+            <input id="reg-password" type="password" required placeholder="Buat password"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+          <button type="submit" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-medium py-2 rounded-lg text-sm transition">
+            Daftar Anggota
+          </button>
+        </form>
+        <p id="register-msg" class="text-xs font-medium min-h-[1rem]"></p>
+      </div>
+    </section>
+
+    <!-- NAVIGASI MODE SETELAH LOGIN -->
+    <nav id="role-tabs" class="hidden flex gap-2 bg-white p-1.5 rounded-xl border border-slate-200 w-fit">
+      <button id="tab-member" onclick="switchTab('member')" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white">
+        Portal Member
+      </button>
+      <button id="tab-admin" onclick="switchTab('admin')" class="px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+        Panel Admin / Pengurus
+      </button>
+    </nav>
+
+    <!-- ==================== 2. TAMPILAN MEMBER ==================== -->
+    <section id="member-view" class="space-y-6">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Ringkasan Saldo Simpanan Saya</h2>
+            <p class="text-xs text-slate-500">Mengambil data dari <code class="bg-slate-100 px-1 rounded">GET /savings/balance/me</code></p>
+          </div>
+          <button onclick="loadAllMyBalances()" class="text-xs px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium">
+            Refresh Semua Saldo
+          </button>
+        </div>
+
+        <!-- 3 KARTU JENIS SIMPANAN -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-semibold text-slate-500">SIMPANAN POKOK</div>
+            <div id="bal-POKOK" class="text-xl font-bold text-slate-900 mt-1">-</div>
+            <div id="meta-POKOK" class="text-[11px] text-slate-400 mt-1">Klik Refresh Saldo</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-semibold text-slate-500">SIMPANAN WAJIB</div>
+            <div id="bal-WAJIB" class="text-xl font-bold text-slate-900 mt-1">-</div>
+            <div id="meta-WAJIB" class="text-[11px] text-slate-400 mt-1">Tidak dapat ditarik</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-semibold text-slate-500">SIMPANAN SUKARELA</div>
+            <div id="bal-SUKARELA" class="text-xl font-bold text-slate-900 mt-1">-</div>
+            <div id="meta-SUKARELA" class="text-[11px] text-slate-400 mt-1">Dapat ditarik sesuai saldo</div>
+          </div>
+        </div>
+
+        <p id="member-msg" class="text-xs font-medium text-rose-600"></p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. TAMPILAN ADMIN / PENGURUS ==================== -->
+    <section id="admin-view" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- TRANSAKSI SETOR / TARIK SIMPANAN -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Transaksi Simpanan Anggota</h2>
+            <p class="text-xs text-slate-500">Setor & tarik saldo anggota aktif (Simpanan Wajib tidak dapat ditarik).</p>
+          </div>
+          <form id="admin-trx-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Member ID</label>
+                <input id="admin-member-id" type="number" min="1" required placeholder="Contoh: 1"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Jenis Simpanan</label>
+                <select id="admin-savings-type" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="POKOK">POKOK</option>
+                  <option value="WAJIB">WAJIB</option>
+                  <option value="SUKARELA">SUKARELA</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Nominal</label>
+              <input id="admin-amount" type="number" step="0.01" min="0.01" required placeholder="Contoh: 100000"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="submitAdminTrx('deposit')"
+                class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded-lg text-sm font-medium">
+                Setor (Deposit)
+              </button>
+              <button type="button" onclick="submitAdminTrx('withdraw')"
+                class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-2 px-3 rounded-lg text-sm font-medium">
+                Tarik (Withdraw)
+              </button>
+              <button type="button" onclick="checkTargetMemberBalance()"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 px-3 rounded-lg text-sm font-medium">
+                Cek Saldo
+              </button>
+            </div>
+          </form>
+          <p id="admin-trx-msg" class="text-xs font-medium min-h-[1.25rem]"></p>
+        </div>
+
+        <!-- APPROVAL ANGGOTA PENDING -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Persetujuan Anggota Baru</h2>
+              <p class="text-xs text-slate-500">Daftar calon anggota berstatus <code class="bg-slate-100 px-1 rounded">PENDING</code>.</p>
+            </div>
+            <button onclick="loadPendingMembers()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium">
+              Muat Daftar
+            </button>
+          </div>
+          <div id="pending-members-container" class="space-y-2 max-h-80 overflow-y-auto">
+            <p class="text-xs text-slate-500">Klik "Muat Daftar" untuk mengambil data anggota pending.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TOKEN_KEY = "koperasi_access_token";
+    const getToken = () => localStorage.getItem(TOKEN_KEY);
+
+    function formatAmount(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return String(val);
+      return new Intl.NumberFormat("id-ID", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(num);
+    }
+
+    function setMessage(elId, text, type = "neutral") {
+      const el = document.getElementById(elId);
+      const colors = {
+        success: "text-emerald-600",
+        error: "text-rose-600",
+        info: "text-blue-600",
+        neutral: "text-slate-600",
+      };
+      el.className = `text-xs font-medium min-h-[1.25rem] ${colors[type] || colors.neutral}`;
+      el.textContent = text;
+    }
+
+    function updateSessionUI() {
+      const active = Boolean(getToken());
+      document.getElementById("token-badge").textContent = active ? "JWT Aktif" : "Belum Login";
+      document.getElementById("token-badge").className = active
+        ? "text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-medium"
+        : "text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium";
+      document.getElementById("session-info").textContent = active
+        ? "Terautentikasi — Anda dapat menggunakan Portal Member maupun Panel Admin sesuai izin akun"
+        : "Mode Tamu — Silakan login atau daftar anggota";
+      document.getElementById("btn-logout").classList.toggle("hidden", !active);
+      document.getElementById("role-tabs").classList.toggle("hidden", !active);
+    }
+
+    function switchTab(tab) {
+      const isMember = tab === "member";
+      document.getElementById("member-view").classList.toggle("hidden", !isMember);
+      document.getElementById("admin-view").classList.toggle("hidden", isMember);
+
+      document.getElementById("tab-member").className = isMember
+        ? "px-4 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white"
+        : "px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100";
+      document.getElementById("tab-admin").className = !isMember
+        ? "px-4 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white"
+        : "px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100";
+
+      if (!isMember && getToken()) {
+        loadPendingMembers();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(TOKEN_KEY);
+      updateSessionUI();
+      switchTab("member");
+      ["POKOK", "WAJIB", "SUKARELA"].forEach((t) => {
+        document.getElementById(`bal-${t}`).textContent = "-";
+        document.getElementById(`meta-${t}`).textContent = "Silakan login ulang";
+      });
+      setMessage("login-msg", "Anda telah keluar.", "neutral");
+    }
+
+    async function api(path, options = {}) {
+      const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      };
+      const token = getToken();
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          updateSessionUI();
+        }
+        throw new Error(data.detail || `Permintaan gagal (${res.status})`);
+      }
+      return data;
+    }
+
+    // 1. LOGIN
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMessage("login-msg", "Memproses login...", "info");
+      try {
+        const data = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("login-username").value.trim(),
+            password: document.getElementById("login-password").value,
+          }),
+        });
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        updateSessionUI();
+        setMessage("login-msg", "Login berhasil.", "success");
+        loadAllMyBalances();
+      } catch (err) {
+        setMessage("login-msg", err.message, "error");
+      }
+    });
+
+    // 2. REGISTRASI
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMessage("register-msg", "Mendaftarkan anggota...", "info");
+      try {
+        const data = await api("/members/register", {
+          method: "POST",
+          body: JSON.stringify({
+            full_name: document.getElementById("reg-full-name").value.trim(),
+            identity_number: document.getElementById("reg-identity-number").value.trim(),
+            password: document.getElementById("reg-password").value,
+          }),
+        });
+        setMessage(
+          "register-msg",
+          `Berhasil mendaftar (ID: ${data.id}, Nama: ${data.full_name}, Status: ${data.status}). Menunggu approval admin.`,
+          "success"
+        );
+        e.target.reset();
+      } catch (err) {
+        setMessage("register-msg", err.message, "error");
+      }
+    });
+
+    // 3. MEMBER: LOAD SEMUA SALDO
+    async function loadAllMyBalances() {
+      if (!getToken()) {
+        setMessage("member-msg", "Silakan login terlebih dahulu untuk melihat saldo.", "error");
+        return;
+      }
+      setMessage("member-msg", "", "neutral");
+      const types = ["POKOK", "WAJIB", "SUKARELA"];
+      for (const type of types) {
+        try {
+          const data = await api(`/savings/balance/me?savings_type=${type}`);
+          document.getElementById(`bal-${type}`).textContent = formatAmount(data.balance);
+          document.getElementById(`meta-${type}`).textContent = `Member ID #${data.member_id}`;
+        } catch (err) {
+          document.getElementById(`meta-${type}`).textContent = err.message;
+        }
+      }
+    }
+
+    // 4. ADMIN: SETOR / TARIK / CEK SALDO ANGGOTA
+    async function submitAdminTrx(action) {
+      const memberId = Number(document.getElementById("admin-member-id").value);
+      const savingsType = document.getElementById("admin-savings-type").value;
+      const amount = document.getElementById("admin-amount").value;
+
+      if (!memberId || !amount) {
+        setMessage("admin-trx-msg", "Lengkapi Member ID dan nominal terlebih dahulu.", "error");
+        return;
+      }
+
+      setMessage("admin-trx-msg", `Memproses ${action}...`, "info");
+      try {
+        const data = await api(`/savings/${action}`, {
+          method: "POST",
+          body: JSON.stringify({
+            member_id: memberId,
+            savings_type: savingsType,
+            amount: amount,
+          }),
+        });
+        setMessage(
+          "admin-trx-msg",
+          `Transaksi ${action.toUpperCase()} tercatat (Record ID: ${data.id}, Status: ${data.status}).`,
+          "success"
+        );
+        await checkTargetMemberBalance();
+      } catch (err) {
+        setMessage("admin-trx-msg", err.message, "error");
+      }
+    }
+
+    async function checkTargetMemberBalance() {
+      const memberId = Number(document.getElementById("admin-member-id").value);
+      const savingsType = document.getElementById("admin-savings-type").value;
+      if (!memberId) {
+        setMessage("admin-trx-msg", "Masukkan Member ID untuk mengecek saldo.", "error");
+        return;
+      }
+      try {
+        const data = await api(`/savings/balance/${memberId}?savings_type=${savingsType}`);
+        setMessage(
+          "admin-trx-msg",
+          `Saldo Member #${data.member_id} (${data.savings_type}): ${formatAmount(data.balance)}`,
+          "info"
+        );
+      } catch (err) {
+        setMessage("admin-trx-msg", err.message, "error");
+      }
+    }
+
+    // 5. ADMIN: APPROVAL ANGGOTA PENDING
+    async function loadPendingMembers() {
+      const container = document.getElementById("pending-members-container");
+      container.innerHTML = `<p class="text-xs text-slate-500">Memuat daftar pending...</p>`;
+      try {
+        const members = await api("/members/pending");
+        if (!members.length) {
+          container.innerHTML = `<p class="text-xs text-slate-500">Tidak ada anggota berstatus PENDING.</p>`;
+          return;
+        }
+        container.innerHTML = members.map((m) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div>
+              <div class="text-sm font-semibold text-slate-900">${m.full_name}</div>
+              <div class="text-xs text-slate-500">ID: ${m.id} • Status: <span class="font-medium text-amber-700">${m.status}</span></div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="decideMember(${m.id}, 'approve')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">
+                Approve
+              </button>
+              <button onclick="decideMember(${m.id}, 'reject')"
+                class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium">
+                Reject
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p class="text-xs text-rose-600">${err.message}</p>`;
+      }
+    }
+
+    async function decideMember(memberId, action) {
+      try {
+        const res = await api(`/members/${memberId}/${action}`, { method: "POST" });
+        const infoNo = res.member_number ? ` (No. Anggota: ${res.member_number})` : "";
+        setMessage("admin-trx-msg", `Anggota #${memberId} berhasil di-${action}${infoNo}.`, "success");
+        loadPendingMembers();
+      } catch (err) {
+        setMessage("admin-trx-msg", err.message, "error");
+      }
+    }
+
+    // Inisialisasi awal
+    updateSessionUI();
+    if (getToken()) {
+      loadAllMyBalances();
+    }
+  </script>
+</body>
+</html>

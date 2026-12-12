@@ -47,9 +47,10 @@ def create_superadmin(
 def main() -> None:
     db = SessionLocal()
     try:
+        username = getpass("Username SUPERADMIN: ")
         password = getpass("Password SUPERADMIN: ")
         confirmation = getpass("Ulangi password: ")
-        user = create_superadmin(db, username="admin", password=password, confirmation=confirmation)
+        user = create_superadmin(db, username=username, password=password, confirmation=confirmation)
         print(f"SUPERADMIN berhasil dibuat dengan user_id: {user.id}")
     finally:
         db.close()
