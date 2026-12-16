@@ -25,9 +25,6 @@ def list_by_status(db: Session, status: MemberStatus) -> list[Member]:
 def get_by_id(db: Session, member_id: int) -> Member | None:
     return db.query(Member).filter(Member.id == member_id).first()
 
-def list_all(db: Session) -> list[Member]:
-    return db.query(Member).filter(Member.deleted_at.is_(None)).all()
-
 def get_active_member(db: Session, member_id: int) -> Member | None:
     return (
         db.query(Member)

@@ -737,7 +737,7 @@ def _check_endpoints(client, headers, granted: set[str]) -> list[str]:
 def test_endpoint_access_matches_role_matrix(client, db_session, role_code):
     user = create_user(db_session, username=f"matrix-{role_code.lower()}")
     assign_role(db_session, user, get_or_create_role(db_session, role_code))
-    db_session.commit()   # WAJIB commit (bukan flush): service melakukan rollback saat error, lihat catatan di bawah
+    db_session.commit()
 
     mismatches = _check_endpoints(client, make_auth_headers(user), EXPECTED[role_code])
 
@@ -750,7 +750,7 @@ def test_user_with_two_roles_gets_union_of_permissions(client, db_session):
     user = create_user(db_session, username="matrix-union")
     for code in ("SEKRETARIS", "BENDAHARA"):
         assign_role(db_session, user, get_or_create_role(db_session, code))
-    db_session.commit()   # WAJIB commit (bukan flush): service melakukan rollback saat error, lihat catatan di bawah
+    db_session.commit()
 
     granted = EXPECTED["SEKRETARIS"] | EXPECTED["BENDAHARA"]
     mismatches = _check_endpoints(client, make_auth_headers(user), granted)
@@ -762,7 +762,7 @@ def test_user_with_two_roles_gets_union_of_permissions(client, db_session):
 @pytest.mark.api
 def test_user_without_any_role_is_denied_everywhere(client, db_session):
     user = create_user(db_session, username="matrix-no-role")
-    db_session.commit()   # WAJIB commit (bukan flush): service melakukan rollback saat error, lihat catatan di bawah
+    db_session.commit()
 
     mismatches = _check_endpoints(client, make_auth_headers(user), granted=set())
 
@@ -819,8 +819,9 @@ def test_assign_same_role_twice_is_rejected(db_session):
 def test_assign_unknown_user_or_role_is_rejected(db_session):
     actor = create_user(db_session, username="role-actor-unk")
     create_user(db_session, username="role-target-unk")
-    db_session.commit()   # lindungi data setup dari rollback yang dilakukan service saat error pertama
 
+    db_session.commit()
+    
     with pytest.raises(UserNotFoundError):
         role_service.assign_role(db_session, "tidak-ada", "BENDAHARA", actor_user_id=actor.id)
     with pytest.raises(RoleNotFoundError):

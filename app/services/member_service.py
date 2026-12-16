@@ -52,14 +52,6 @@ def register_member(db: Session, data: MemberCreate) -> Member:
         db.rollback()
         raise
 
-def authenticate_member(db: Session, identity_number: str, password: str) -> Member:
-    member = member_repository.get_by_identity_number(db, identity_number)
-    user = getattr(member, "user", None) if member else None
-    password_hash = getattr(user, "hashed_password", None) if user else None
-    if not member or not password_hash or not verify_password(password, password_hash):
-        raise ValueError("Nomor identitas atau password salah")
-    return member
-
 def list_pending_members(db: Session) -> list[Member]:
     return member_repository.list_by_status(db, "PENDING")
 

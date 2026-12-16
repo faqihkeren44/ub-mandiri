@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import require_permission, get_current_user_id
@@ -9,8 +9,8 @@ router = APIRouter(prefix="/members", tags=["members"])
 
 @router.get("", response_model=MemberListResponse)
 def list_members(
-    skip: int = 0,
-    limit: int = 20,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
     search: str | None = None,
     db: Session = Depends(get_db),
     actor_id: int = Depends(require_permission("members.view_all")),
