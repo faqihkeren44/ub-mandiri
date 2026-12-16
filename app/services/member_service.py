@@ -41,7 +41,10 @@ def register_member(db: Session, data: MemberCreate) -> Member:
             status=MemberStatus.PENDING,
         )
         member = member_repository.create(db, member)
-
+        audit_log_repository.create(
+            db, user_id=user.id, action="REGISTER", entity="member", entity_id=member.id,
+            new_value={"status": MemberStatus.PENDING.value},
+        )
         db.commit()
         db.refresh(member)
         return member
@@ -121,22 +124,22 @@ def reject_member(db: Session, member_id: int, actor_user_id: int) -> Member:
         db.rollback()
         raise
 
-def soft_delete_member(db: Session, member_id: int, actor_user_id: int | None = None) -> None:
-    member = member_repository.get_by_id(db, member_id)
-    if member is None or member.deleted_at is not None:
-        raise MemberNotFoundError("Anggota tidak ditemukan")
-
+def soft_delete_member(db: Session, member_id: int, actor_user_id: int) -> Member:
     try:
-        member.deleted_at = func.now()
+        member = member_repository.get_by_id(db, member_id)   # sudah memfilter deleted_at IS NULL
+        if member is None:
+            raise MemberNotFoundError("Anggota tidak ditemukan")
+
+        member.deleted_at = datetime.now(timezone.utc)
         db.flush()
-        if actor_user_id is not None:
-            audit_log_repository.create(
-                db, user_id=actor_user_id, action="SOFT_DELETE",
-                entity="member", entity_id=member.id,
-                old_value={"deleted_at": None},
-                new_value={"deleted_at": "now"},
-            )
+        audit_log_repository.create(
+            db, user_id=actor_user_id, action="SOFT_DELETE", entity="member", entity_id=member.id,
+            old_value={"deleted_at": None},
+            new_value={"deleted_at": member.deleted_at.isoformat(), "status": member.status.value},
+        )
         db.commit()
+        db.refresh(member)
+        return member
     except Exception:
         db.rollback()
         raise
