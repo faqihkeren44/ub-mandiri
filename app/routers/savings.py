@@ -1,10 +1,16 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import require_permission
-from app.models.enums import SavingsType
-from app.schemas.savings import SavingsRequest, BalanceResponse, SavingsHistoryItem
-from app.services import savings_service
+from app.models.enums import SavingsType, TransactionType
+from app.schemas.savings import (
+    SavingsRequest,
+    BalanceResponse, SavingsHistoryItem,
+    SavingsOwnRequest,
+    SavingsRequestOut,
+    RejectRequestBody
+)
+from app.services import savings_service, savings_request_service
 from app.repositories import member_repository
 from app.core.exceptions import MemberNotActiveError
 
@@ -70,3 +76,65 @@ def member_history(
     actor_id: int = Depends(require_permission("savings.view_all")),
 ):
     return savings_service.get_history(db, member_id, savings_type, limit, offset)
+
+# ---------- Anggota (identitas dari token, tanpa member_id) ----------
+@router.post("/deposit/me", response_model=SavingsRequestOut, status_code=202)
+def deposit_me(
+    data: SavingsOwnRequest,
+    db: Session = Depends(get_db),
+    actor_id: int = Depends(require_permission("savings.deposit_own")),
+):
+    return savings_request_service.create_own_request(
+        db, actor_id, TransactionType.DEPOSIT, data.savings_type, data.amount)
+
+
+@router.post("/withdraw/me", response_model=SavingsRequestOut, status_code=202)
+def withdraw_me(
+    data: SavingsOwnRequest,
+    db: Session = Depends(get_db),
+    actor_id: int = Depends(require_permission("savings.withdraw_own")),
+):
+    return savings_request_service.create_own_request(
+        db, actor_id, TransactionType.WITHDRAWAL, data.savings_type, data.amount)
+
+
+@router.get("/requests/me", response_model=list[SavingsRequestOut])
+def my_requests(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    actor_id: int = Depends(require_permission("savings.view_own")),
+):
+    return savings_request_service.list_own_requests(db, actor_id, skip, limit)
+
+
+# ---------- Petugas ----------
+@router.get("/requests/pending", response_model=list[SavingsRequestOut])
+def pending_requests(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    actor_id: int = Depends(require_permission("savings.view_requests")),
+):
+    items, _total = savings_request_service.list_pending(db, skip, limit)
+    return items
+
+
+@router.post("/requests/{request_id}/approve", response_model=SavingsRequestOut)
+def approve_request(
+    request_id: int,
+    db: Session = Depends(get_db),
+    actor_id: int = Depends(require_permission("savings.approve")),
+):
+    return savings_request_service.approve_request(db, request_id, actor_user_id=actor_id)
+
+
+@router.post("/requests/{request_id}/reject", response_model=SavingsRequestOut)
+def reject_request(
+    request_id: int,
+    body: RejectRequestBody | None = None,
+    db: Session = Depends(get_db),
+    actor_id: int = Depends(require_permission("savings.reject")),
+):
+    reason = body.reason if body else None
+    return savings_request_service.reject_request(db, request_id, actor_user_id=actor_id, reason=reason)
