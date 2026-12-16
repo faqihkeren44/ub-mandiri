@@ -44,3 +44,18 @@ class SavingsRequestAlreadyProcessedError(AppError):
 
 class SelfApprovalNotAllowedError(AppError):
     pass
+
+class UserNotFoundError(AppError):
+    pass
+
+class RoleNotFoundError(AppError):
+    pass
+
+class RoleAlreadyAssignedError(AppError):
+    pass
+
+class RoleNotAssignedError(AppError):
+    pass
+
+class LastSuperadminError(AppError):
+    pass
