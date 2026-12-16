@@ -1,0 +1,46 @@
+<article>
+  <header><strong>Detail Simpanan Anggota #{{ member_id }}</strong></header>
+
+  <h4>Total Saldo</h4>
+  <p>
+    <strong>
+      {{ total_saldo | rupiah if total_saldo is not none else "Sebagian saldo tidak bisa dimuat" }}
+    </strong>
+  </p>
+  <table>
+    <thead>
+      <tr><th>Jenis</th><th>Saldo</th></tr>
+    </thead>
+    <tbody>
+      {% for jenis, jumlah in rincian_saldo.items() %}
+      <tr>
+        <td>{{ jenis }}</td>
+        <td>{{ jumlah | rupiah if jumlah is not none else "Tidak bisa dimuat" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h4>Riwayat Transaksi</h4>
+  {% if riwayat_error %}
+    <p>{{ riwayat_error }}</p>
+  {% elif not riwayat %}
+    <p>Belum ada transaksi.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr><th>Tanggal</th><th>Jenis</th><th>Aksi</th><th>Nominal</th></tr>
+      </thead>
+      <tbody>
+        {% for t in riwayat %}
+        <tr>
+          <td>{{ t.created_at[:10] }}</td>
+          <td>{{ t.savings_type }}</td>
+          <td>{{ "Setor" if t.transaction_type == "DEPOSIT" else "Tarik" }}</td>
+          <td>{{ t.amount | rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</article>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block isi %}
+<h2>Daftar anggota</h2>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/register">
+  <label>Nama lengkap
+    <input name="full_name" maxlength="100" autocomplete="name" required>
+  </label>
+  <label>Nomor identitas (gunakan angka fiktif)
+    <input name="identity_number" maxlength="20" inputmode="numeric" required>
+  </label>
+  <label>Password
+    <input name="password" type="password" autocomplete="new-password" required>
+  </label>
+  <button>Daftar</button>
+</form>
+<p>Sudah punya akun? <a href="/login">Masuk</a></p>
+{% endblock %}

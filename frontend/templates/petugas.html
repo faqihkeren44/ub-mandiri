@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block isi %}
+<form method="post" action="/logout"><button>Keluar</button></form>
+<h2>Menunggu persetujuan</h2>
+{% for m in pending %}
+  <p>{{ m.full_name }}
+    <button hx-post="/petugas/anggota/{{ m.id }}/approve" hx-target="#pesan">Setujui</button>
+    <button hx-post="/petugas/anggota/{{ m.id }}/reject" hx-target="#pesan">Tolak</button>
+  </p>
+{% else %}
+  <p>Tidak ada pendaftaran baru.</p>
+{% endfor %}
+
+<h2>Transaksi</h2>
+<form hx-post="/petugas/transaksi" hx-target="#pesan" hx-disabled-elt="find button">
+  <select name="member_id">
+    {% for m in members if m.status == "ACTIVE" %}
+      <option value="{{ m.id }}">{{ m.full_name }}</option>
+    {% endfor %}
+  </select>
+  <select name="jenis">
+    <option value="deposit">Setor</option>
+    <option value="withdraw">Tarik</option>
+  </select>
+  <select name="savings_type">
+    <option>POKOK</option><option>WAJIB</option><option>SUKARELA</option>
+  </select>
+  <input name="amount" type="number" min="1" step="1" required>
+  <button>Simpan</button>
+</form>
+
+<h2>Saldo &amp; Riwayat Anggota</h2>
+<table>
+  <thead>
+    <tr><th>Nama</th><th>No. Anggota</th><th>Aksi</th></tr>
+  </thead>
+  <tbody>
+    {% for m in members if m.status == "ACTIVE" %}
+    <tr>
+      <td>{{ m.full_name }}</td>
+      <td>{{ m.member_number or "-" }}</td>
+      <td>
+        <button
+          type="button"
+          hx-get="/petugas/anggota/{{ m.id }}/ringkasan"
+          hx-trigger="click"
+          hx-target="#detail-anggota"
+        >
+          Lihat Saldo &amp; Riwayat
+        </button>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">Belum ada anggota aktif.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div id="detail-anggota" aria-live="polite"></div>
+{% endblock %}
