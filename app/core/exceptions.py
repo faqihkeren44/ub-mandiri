@@ -35,3 +35,12 @@ class MemberAlreadyProcessedError(AppError):
 
 class InvalidCredentialsError(AppError):
     status_code = 401
+
+class SavingsRequestNotFoundError(AppError):
+    pass
+
+class SavingsRequestAlreadyProcessedError(AppError):
+    pass
+
+class SelfApprovalNotAllowedError(AppError):
+    pass
