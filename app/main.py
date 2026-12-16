@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 from app.core.exceptions import AppError
-from app.routers import auth, members, savings
+from app.routers import auth, members, savings, audit
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +14,7 @@ app = FastAPI(title="Koperasi Prototype")
 app.include_router(auth.router)
 app.include_router(members.router)
 app.include_router(savings.router)
+app.include_router(audit.router)
 
 
 @app.exception_handler(AppError)
