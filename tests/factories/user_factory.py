@@ -44,3 +44,21 @@ def get_or_create_permission(db, code, name=None):
 def make_auth_headers(user):
     token = create_access_token(subject=str(user.id))
     return {"Authorization": f"Bearer {token}"}
+
+def create_member_user(db, username, member_number):
+    """User + role ANGGOTA (dari seed migration) + Member ACTIVE."""
+    from tests.factories.member_factory import create_active_member
+    user = create_user(db, username=username)
+    assign_role(db, user, get_or_create_role(db, "ANGGOTA"))
+    member = create_active_member(db, user, member_number=member_number)
+    db.flush()
+    return user, member
+
+def create_officer(db, username, *perm_codes):
+    user = create_user(db, username=username)
+    role = get_or_create_role(db, f"OFFICER_{username.upper()}")
+    assign_role(db, user, role)
+    for code in perm_codes:
+        grant_permission(db, role, get_or_create_permission(db, code))
+    db.flush()
+    return user
