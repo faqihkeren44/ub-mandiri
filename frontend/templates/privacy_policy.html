@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kebijakan Privasi — Koperasi UB Mandiri Sejahtera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: "Instrument Sans", sans-serif; background-color: #FAF8FF; color: #1A1B21; }
+    h1, h2, .font-headline { font-family: "Red Hat Text", sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-[#C4C6D4]">
+    <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="/" class="font-headline font-bold text-base text-[#002875]">Koperasi UB Mandiri Sejahtera</a>
+      <a href="/login" class="text-sm font-semibold text-[#002875] hover:underline">Masuk Portal</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-6 py-10">
+    <div class="bg-white border border-[#C4C6D4] rounded-lg p-6 md:p-8 flex flex-col gap-6">
+      <div>
+        <span class="text-xs font-semibold text-[#106C3D]">Tata Kelola Data</span>
+        <h1 class="text-2xl font-bold text-[#1A1B21] mt-1">Kebijakan Privasi Sistem Informasi Koperasi</h1>
+        <p class="text-xs text-[#444652] mt-1">Draf kerangka untuk ditinjau bersama pengurus koperasi.</p>
+      </div>
+
+      <section class="space-y-2 text-sm text-[#444652]">
+        <h2 class="text-base font-semibold text-[#1A1B21]">1. Data yang Dikumpulkan</h2>
+        <p>Sistem mencatat data pendaftaran keanggotaan (nama lengkap, nomor identitas), kredensial akun, saldo serta riwayat transaksi simpanan, pengajuan transaksi anggota, dan jejak audit operasional.</p>
+      </section>
+
+      <section class="space-y-2 text-sm text-[#444652]">
+        <h2 class="text-base font-semibold text-[#1A1B21]">2. Tujuan Penggunaan &amp; Hak Akses</h2>
+        <p>Data digunakan untuk administrasi keanggotaan, pencatatan simpanan, validasi transaksi, dan akuntabilitas kepengurusan. Akses data dibatasi berdasarkan peran (<span class="font-semibold">RBAC</span>) dan setiap perubahan penting dicatat dalam <span class="font-semibold">audit log</span>.</p>
+      </section>
+
+      <section class="space-y-2 text-sm text-[#444652]">
+        <h2 class="text-base font-semibold text-[#1A1B21]">3. Penyimpanan &amp; Keamanan</h2>
+        <p>Autentikasi menggunakan token akses, password di-hash di sisi server, dan komunikasi antar-layanan dijaga melalui kontrol izin pada endpoint backend.</p>
+      </section>
+
+      <div class="pt-4 border-t border-[#C4C6D4] flex items-center justify-between text-sm">
+        <a href="/" class="font-semibold text-[#002875] hover:underline">&larr; Kembali ke Beranda</a>
+        <span class="text-xs text-[#444652]">&copy; {{ current_year }} Koperasi UB Mandiri Sejahtera</span>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -87,6 +87,37 @@ Kenapa ini tetap berupa request HTTP biasa (`httpx.request(...)`), bukan panggil
 
 > Jangan ganti ini jadi memanggil fungsi service `app/` secara langsung (import silang) — itu akan mengembalikan kita ke masalah yang dihindari sejak awal: `frontend/` jadi tahu soal SQLAlchemy/Session, melanggar pemisahan yang sudah dibangun.
 
+### 4.2.1 Perbaiki path `Jinja2Templates` di `frontend/main.py` (WAJIB, kalau tidak akan error `TemplateNotFound`)
+
+```python
+# frontend/main.py — SEBELUM
+templates = Jinja2Templates(directory="templates")
+```
+
+```python
+# frontend/main.py — SESUDAH
+templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
+```
+
+**Kenapa ini wajib diubah:** `directory="templates"` adalah path **relatif terhadap current working directory (cwd) saat proses dijalankan**, bukan relatif terhadap lokasi file `frontend/main.py`.
+
+- Sebelumnya kamu menjalankan `uvicorn main:app` dari dalam folder `frontend/` → cwd = `.../frontend` → `"templates"` ketemu di `.../frontend/templates` ✅
+- Sekarang dijalankan lewat `uvicorn server:app` dari **root** proyek → cwd = root → `"templates"` dicari di `root/templates`, yang tidak ada (yang ada `root/frontend/templates`) ❌ → `jinja2.exceptions.TemplateNotFound: 'login.html' not found in search path: 'templates'`
+
+Solusinya: jadikan path absolut berbasis lokasi file `frontend/main.py` itu sendiri, supaya tidak peduli dari direktori mana proses dijalankan. Tambahkan baris berikut **di bagian atas `frontend/main.py`**, sebelum baris `templates = Jinja2Templates(...)`:
+
+```python
+# frontend/main.py — tambahan, taruh setelah import os yang sudah ada
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+```
+
+Dengan ini, `BASE_DIR` selalu merujuk ke folder `frontend/` itu sendiri — baik dijalankan langsung (`uvicorn main:app` dari dalam `frontend/`) maupun lewat `server.py` di root (`uvicorn server:app`). Kalau nanti ada `StaticFiles` untuk folder `static/` di `frontend/`, pakai pola yang sama:
+
+```python
+from fastapi.staticfiles import StaticFiles
+app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+```
+
 ### 4.3 `app/main.py` — TIDAK diubah
 
 Pastikan tidak ada satu baris pun yang disentuh di `app/`. Semua router (`auth`, `members`, `savings`, `audit`) tetap didaftarkan persis seperti sekarang lewat `app.include_router(...)` di dalam `app/main.py` miliknya sendiri.
@@ -199,6 +230,7 @@ Swagger UI backend tetap bisa diakses, hanya pindah path jadi `/api/docs` (bukan
 
 - [ ] `server.py` dibuat di root, meng-import `api_app` dari `app.main` dan `web_app` dari `frontend.main`.
 - [ ] `frontend/main.py`: `API_URL` disesuaikan memakai `/api` dan port dinamis dari `$PORT`.
+- [ ] `frontend/main.py`: `Jinja2Templates(directory=...)` memakai `BASE_DIR` (path absolut), bukan `"templates"` (path relatif) — mencegah `TemplateNotFound` saat dijalankan lewat `server.py` dari root.
 - [ ] `requirements.txt` root berisi gabungan dependency `app/` + `frontend/`, versi `fastapi`/`uvicorn` disamakan.
 - [ ] Uji lokal: `uvicorn server:app --port 8000`, login, approve anggota, cek saldo — semua alur Fase 4 masih berfungsi lewat satu port.
 - [ ] Render: Build Command `pip install -r requirements.txt`, Start Command `uvicorn server:app --host 0.0.0.0 --port $PORT`.

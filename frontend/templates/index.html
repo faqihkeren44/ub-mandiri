@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koperasi Usaha Bersama Mandiri Sejahtera — Portal Resmi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&family=Instrument+Sans:wght@400;600&family=Spline+Sans+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    body { font-family: "Instrument Sans", sans-serif; background-color: #FAF8FF; color: #1A1B21; }
+    h1, h2, h3, .font-headline { font-family: "Red Hat Text", sans-serif; }
+    .font-mono { font-family: "Spline Sans Mono", monospace; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-white border-b border-[#C4C6D4]">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-[#002875] text-3xl" aria-hidden="true">account_balance</span>
+        <div>
+          <span class="block font-headline font-bold text-base text-[#002875] leading-tight">KOPERASI UB</span>
+          <span class="block font-semibold text-xs text-[#106C3D] tracking-wide">MANDIRI SEJAHTERA</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-8 text-sm font-semibold text-[#444652]">
+        <a href="#tentang-kami" class="hover:text-[#002875]">Tentang &amp; Legalitas</a>
+        <a href="#layanan-simpanan" class="hover:text-[#002875]">Simpanan</a>
+        <a href="#tata-kelola" class="hover:text-[#002875]">Kepengurusan</a>
+        <a href="/privacy_policy" class="hover:text-[#002875]">Kebijakan Privasi</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="/register" class="px-4 py-2 rounded bg-white text-[#002875] border border-[#C4C6D4] text-sm font-semibold hover:bg-[#F4F3FC]">
+          Daftar Anggota
+        </a>
+        <a href="/login" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#002875] text-white text-sm font-semibold hover:bg-[#0F3D9E]">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">login</span>
+          <span>Masuk Portal</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <section class="bg-[#F4F3FC] border-b border-[#C4C6D4]">
+      <div class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#9DF2B6] text-[#00391C] text-xs font-semibold">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">verified_user</span>
+            <span>Berdiri 18 Agustus 2018 • Kel. Babakan, Bogor</span>
+          </div>
+
+          <h1 class="text-3xl md:text-4xl font-bold text-[#1A1B21] leading-tight">
+            Koperasi Usaha Bersama Mandiri Sejahtera
+          </h1>
+
+          <p class="text-base text-[#444652] max-w-2xl">
+            Layanan simpanan anggota dan pengelolaan usaha jamaah yang transparan, tertib pencatatan, dan amanah.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="/login" class="inline-flex items-center gap-2 px-6 py-3 rounded bg-[#002875] text-white text-sm font-semibold hover:bg-[#0F3D9E]">
+              <span>Masuk ke Portal</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="#layanan-simpanan" class="px-5 py-3 rounded bg-white text-[#002875] border border-[#C4C6D4] text-sm font-semibold hover:bg-[#EEEDF6]">
+              Jenis Simpanan
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white border border-[#C4C6D4] rounded-lg p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-[#C4C6D4] pb-3">
+              <div>
+                <p class="text-xs font-semibold text-[#444652]">Sistem Informasi Koperasi</p>
+                <h2 class="text-lg font-semibold text-[#1A1B21]">Layanan Mandiri &amp; Pengurus</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-[#9DF2B6] text-[#00391C] text-xs font-semibold">Aktif</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-[#444652]">
+              <li class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#106C3D] text-base" aria-hidden="true">check_circle</span>
+                <span>Cek saldo dan riwayat simpanan pribadi secara real-time</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#106C3D] text-base" aria-hidden="true">check_circle</span>
+                <span>Pengajuan setoran &amp; penarikan mandiri dengan validasi petugas</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#106C3D] text-base" aria-hidden="true">check_circle</span>
+                <span>Hak akses terukur sesuai peran &amp; audit log tercatat</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tentang-kami" class="max-w-7xl mx-auto px-6 py-12 border-b border-[#C4C6D4]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <span class="text-xs font-semibold text-[#106C3D]">Tentang Kami</span>
+          <h2 class="text-2xl font-bold text-[#1A1B21]">Membangun Kemandirian Ekonomi Jamaah</h2>
+          <p class="text-sm md:text-base text-[#444652]">
+            Berawal dari semangat memberdayakan pengurus dan jamaah, koperasi hadir menyediakan layanan simpanan terstruktur serta dukungan usaha bersama yang profesional.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="bg-white border border-[#C4C6D4] rounded-md p-4 text-sm text-[#1A1B21]">Membentuk usaha yang syariah</div>
+            <div class="bg-white border border-[#C4C6D4] rounded-md p-4 text-sm text-[#1A1B21]">Menumbuhkan kemandirian usaha profesional</div>
+            <div class="bg-white border border-[#C4C6D4] rounded-md p-4 text-sm text-[#1A1B21]">Mengelola usaha secara berkelanjutan</div>
+            <div class="bg-white border border-[#C4C6D4] rounded-md p-4 text-sm text-[#1A1B21]">Mewujudkan kesejahteraan bersama anggota</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white border border-[#C4C6D4] rounded-lg p-6">
+          <div class="flex items-center justify-between border-b border-[#C4C6D4] pb-3 mb-3">
+            <h3 class="text-base font-semibold text-[#106C3D]">Informasi Legalitas</h3>
+            <span class="material-symbols-outlined text-[#106C3D]" aria-hidden="true">gavel</span>
+          </div>
+          <dl class="divide-y divide-[#C4C6D4] text-sm">
+            <div class="py-2.5">
+              <dt class="text-xs font-semibold text-[#444652]">Badan Hukum</dt>
+              <dd class="font-mono text-xs text-[#1A1B21] mt-0.5">009532/BH/M.KUKM.2/IX/2018</dd>
+            </div>
+            <div class="py-2.5">
+              <dt class="text-xs font-semibold text-[#444652]">NIK Koperasi</dt>
+              <dd class="font-mono text-xs text-[#1A1B21] mt-0.5">3271040020142</dd>
+            </div>
+            <div class="py-2.5">
+              <dt class="text-xs font-semibold text-[#444652]">NPWP</dt>
+              <dd class="font-mono text-xs text-[#1A1B21] mt-0.5">65.026.259.5-404.000</dd>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <div>
+                <dt class="text-xs font-semibold text-[#444652]">Tanggal Berdiri</dt>
+                <dd class="font-semibold text-[#1A1B21]">18 Agustus 2018</dd>
+              </div>
+              <div class="text-right">
+                <dt class="text-xs font-semibold text-[#444652]">Lokasi</dt>
+                <dd class="font-semibold text-[#1A1B21]">Kel. Babakan, Bogor</dd>
+              </div>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="layanan-simpanan" class="bg-[#F4F3FC] border-b border-[#C4C6D4]">
+      <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="mb-8 max-w-2xl">
+          <h2 class="text-2xl font-bold text-[#1A1B21]">Jenis Simpanan Anggota</h2>
+          <p class="text-sm text-[#444652] mt-1">Setiap transaksi dicatat pada buku simpanan yang terpisah agar saldo dan riwayat mudah ditelusuri.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-white border border-[#C4C6D4] rounded-md p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-base font-semibold text-[#1A1B21]">Simpanan Pokok</h3>
+              <p class="text-sm text-[#444652] mt-1">Setoran awal saat mendaftar sebagai tanda keanggotaan resmi koperasi.</p>
+            </div>
+            <p class="text-xs font-semibold text-[#002875] pt-3 border-t border-[#C4C6D4]">Sekali saat pendaftaran</p>
+          </article>
+          <article class="bg-white border border-[#C4C6D4] rounded-md p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-base font-semibold text-[#1A1B21]">Simpanan Wajib</h3>
+              <p class="text-sm text-[#444652] mt-1">Simpanan berkala anggota sesuai ketentuan koperasi.</p>
+            </div>
+            <p class="text-xs font-semibold text-[#106C3D] pt-3 border-t border-[#C4C6D4]">Berkala • Tidak ditarik selama aktif</p>
+          </article>
+          <article class="bg-white border border-[#C4C6D4] rounded-md p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-base font-semibold text-[#1A1B21]">Simpanan Sukarela</h3>
+              <p class="text-sm text-[#444652] mt-1">Simpanan fleksibel anggota yang dapat disetor maupun diajukan penarikannya.</p>
+            </div>
+            <p class="text-xs font-semibold text-[#002875] pt-3 border-t border-[#C4C6D4]">Setor &amp; tarik fleksibel</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tata-kelola" class="max-w-7xl mx-auto px-6 py-12">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <span class="text-xs font-semibold text-[#106C3D]">Struktur Organisasi</span>
+        <h2 class="text-2xl font-bold text-[#1A1B21] mt-1">Kepengurusan Koperasi</h2>
+      </div>
+      <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+        <div class="bg-white border border-[#C4C6D4] rounded-md p-5">
+          <h3 class="font-semibold text-[#106C3D] mb-2">Penasehat</h3>
+          <ul class="space-y-1 text-[#1A1B21]">
+            <li>H. Ir. Hermanu Widjaja, MSc.</li>
+            <li>H. Ir. Agus Effendy</li>
+          </ul>
+        </div>
+        <div class="bg-white border border-[#C4C6D4] rounded-md p-5">
+          <h3 class="font-semibold text-[#106C3D] mb-2">Pengawas</h3>
+          <ul class="space-y-1 text-[#1A1B21]">
+            <li>Riwan Taufid (Ketua)</li>
+            <li>H. Ir. Gelar Setya Budi, MSc.</li>
+            <li>H. Drs. Asep Ahmad Subagio, MM.</li>
+          </ul>
+        </div>
+        <div class="bg-white border border-[#C4C6D4] rounded-md p-5">
+          <h3 class="font-semibold text-[#106C3D] mb-2">Pengurus</h3>
+          <ul class="space-y-1 text-[#1A1B21]">
+            <li>Ismail Jayaperkasa (Ketua)</li>
+            <li>Rizaldi Muflih (Sekretaris)</li>
+            <li>Adhi Prayudi Maulana, SE. (Bendahara 1)</li>
+            <li>Pradipta Oktarian, S.Ak. (Bendahara 2)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#2F3037] text-[#F1F0F9] border-t border-[#747684]">
+    <div class="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <p>&copy; {{ current_year }} Koperasi Usaha Bersama Mandiri Sejahtera.</p>
+      <div class="flex items-center gap-6">
+        <a href="/login" class="hover:underline">Masuk</a>
+        <a href="/register" class="hover:underline">Daftar</a>
+        <a href="/privacy_policy" class="hover:underline">Kebijakan Privasi</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

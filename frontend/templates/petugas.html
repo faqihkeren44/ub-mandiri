@@ -1,60 +1,327 @@
-{% extends "base.html" %}
-{% block isi %}
-<form method="post" action="/logout"><button>Keluar</button></form>
-<h2>Menunggu persetujuan</h2>
-{% for m in pending %}
-  <p>{{ m.full_name }}
-    <button hx-post="/petugas/anggota/{{ m.id }}/approve" hx-target="#pesan">Setujui</button>
-    <button hx-post="/petugas/anggota/{{ m.id }}/reject" hx-target="#pesan">Tolak</button>
-  </p>
-{% else %}
-  <p>Tidak ada pendaftaran baru.</p>
-{% endfor %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Petugas — Koperasi UB Mandiri Sejahtera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&family=Instrument+Sans:wght@400;600&family=Spline+Sans+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    body { font-family: "Instrument Sans", sans-serif; background-color: #FAF8FF; color: #1A1B21; }
+    h1, h2, h3, .font-headline { font-family: "Red Hat Text", sans-serif; }
+    .font-mono { font-family: "Spline Sans Mono", monospace; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#FAF8FF] text-[#1A1B21]">
+  <aside class="w-64 shrink-0 bg-white border-r border-[#C4C6D4] hidden lg:flex flex-col justify-between p-6">
+    <div class="flex flex-col gap-6">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[#002875] text-2xl" aria-hidden="true">account_balance</span>
+        <div>
+          <span class="block font-headline font-bold text-sm text-[#002875]">KOPERASI UB</span>
+          <span class="block text-xs font-semibold text-[#106C3D]">MANDIRI SEJAHTERA</span>
+        </div>
+      </a>
 
-<h2>Transaksi</h2>
-<form hx-post="/petugas/transaksi" hx-target="#pesan" hx-disabled-elt="find button">
-  <select name="member_id">
-    {% for m in members if m.status == "ACTIVE" %}
-      <option value="{{ m.id }}">{{ m.full_name }}</option>
-    {% endfor %}
-  </select>
-  <select name="jenis">
-    <option value="deposit">Setor</option>
-    <option value="withdraw">Tarik</option>
-  </select>
-  <select name="savings_type">
-    <option>POKOK</option><option>WAJIB</option><option>SUKARELA</option>
-  </select>
-  <input name="amount" type="number" min="1" step="1" required>
-  <button>Simpan</button>
-</form>
+      <nav aria-label="Menu Petugas" class="flex flex-col gap-1 text-sm font-semibold">
+        <a href="#pendaftaran" class="flex items-center gap-3 px-3 py-2 rounded text-[#444652] hover:bg-[#F4F3FC]">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">how_to_reg</span>
+          <span>Pendaftaran Menunggu</span>
+        </a>
+        <a href="#daftar-anggota" class="flex items-center gap-3 px-3 py-2 rounded bg-[#002875] text-white">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">groups</span>
+          <span>Daftar &amp; Cari Anggota</span>
+        </a>
+        <a href="#loket-validasi" class="flex items-center gap-3 px-3 py-2 rounded text-[#444652] hover:bg-[#F4F3FC]">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">fact_check</span>
+          <span>Loket &amp; Validasi</span>
+        </a>
+        <a href="#audit-log" class="flex items-center gap-3 px-3 py-2 rounded text-[#444652] hover:bg-[#F4F3FC]">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">history</span>
+          <span>Audit Log</span>
+        </a>
+      </nav>
+    </div>
 
-<h2>Saldo &amp; Riwayat Anggota</h2>
-<table>
-  <thead>
-    <tr><th>Nama</th><th>No. Anggota</th><th>Aksi</th></tr>
-  </thead>
-  <tbody>
-    {% for m in members if m.status == "ACTIVE" %}
-    <tr>
-      <td>{{ m.full_name }}</td>
-      <td>{{ m.member_number or "-" }}</td>
-      <td>
-        <button
-          type="button"
-          hx-get="/petugas/anggota/{{ m.id }}/ringkasan"
-          hx-trigger="click"
-          hx-target="#detail-anggota"
-        >
-          Lihat Saldo &amp; Riwayat
+    <div class="border-t border-[#C4C6D4] pt-4 flex flex-col gap-3">
+      <div class="bg-[#F4F3FC] rounded p-3">
+        <span class="block text-[11px] font-semibold text-[#002875]">PERAN: PETUGAS / PENGURUS</span>
+        <p class="font-semibold text-sm text-[#1A1B21] mt-0.5">Operasional Koperasi</p>
+      </div>
+      <form method="post" action="/logout">
+        <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 rounded text-sm font-semibold text-[#BA1A1A] hover:bg-[#FFDAD6]">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">logout</span>
+          <span>Keluar</span>
         </button>
-      </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="3">Belum ada anggota aktif.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+      </form>
+    </div>
+  </aside>
 
-<div id="detail-anggota" aria-live="polite"></div>
-{% endblock %}
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-white border-b border-[#C4C6D4] px-6 md:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-[#1A1B21]">Dashboard Petugas</h1>
+        <p class="text-xs md:text-sm text-[#444652]">Persetujuan anggota, pencarian &amp; saldo anggota, transaksi loket, validasi pengajuan, dan audit log.</p>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      <!-- Wadah feedback aksi HTMX -->
+      <div id="petugas-feedback" class="min-h-6 text-sm font-semibold text-[#002875]"></div>
+
+      <!-- 0. Pendaftaran Anggota Menunggu -->
+      <section id="pendaftaran" class="bg-white border border-[#C4C6D4] rounded-md p-5">
+        <h2 class="text-lg font-bold text-[#1A1B21] mb-3">Pendaftaran Anggota Menunggu Persetujuan</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-[#F4F3FC] border-b border-[#C4C6D4] text-xs font-semibold text-[#444652]">
+              <tr>
+                <th class="px-3 py-2.5">ID</th>
+                <th class="px-3 py-2.5">Nama Lengkap</th>
+                <th class="px-3 py-2.5">No. Identitas</th>
+                <th class="px-3 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#C4C6D4]">
+              {% for p in pending %}
+              <tr>
+                <td class="px-3 py-2.5 font-mono text-xs">#{{ p.id }}</td>
+                <td class="px-3 py-2.5 font-semibold">{{ p.full_name }}</td>
+                <td class="px-3 py-2.5 font-mono text-xs">{{ p.identity_number or "-" }}</td>
+                <td class="px-3 py-2.5 text-right space-x-2">
+                  <button
+                    type="button"
+                    hx-post="/petugas/anggota/{{ p.id }}/approve"
+                    hx-target="#petugas-feedback"
+                    class="px-2.5 py-1 rounded bg-[#106C3D] text-white text-xs font-semibold"
+                  >
+                    Setujui
+                  </button>
+                  <button
+                    type="button"
+                    hx-post="/petugas/anggota/{{ p.id }}/reject"
+                    hx-target="#petugas-feedback"
+                    class="px-2.5 py-1 rounded bg-[#BA1A1A] text-white text-xs font-semibold"
+                  >
+                    Tolak
+                  </button>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="4" class="px-3 py-5 text-center text-xs text-[#444652]">Tidak ada pendaftaran menunggu.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 1. Pencarian & Daftar Anggota -->
+      <section id="daftar-anggota" class="bg-white border border-[#C4C6D4] rounded-md p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-bold text-[#1A1B21]">Daftar Anggota</h2>
+          <form method="get" action="/petugas" class="flex items-center gap-2">
+            <input
+              type="text"
+              name="search"
+              value="{{ search }}"
+              placeholder="Cari nama / no. anggota / identitas..."
+              class="rounded border-[#C4C6D4] text-sm px-3 py-1.5"
+            >
+            <button type="submit" class="px-3.5 py-1.5 rounded bg-[#002875] text-white text-sm font-semibold">
+              Cari
+            </button>
+            {% if search %}
+            <a href="/petugas" class="px-3 py-1.5 rounded border border-[#C4C6D4] text-xs font-semibold text-[#444652]">
+              Reset
+            </a>
+            {% endif %}
+          </form>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-[#F4F3FC] border-b border-[#C4C6D4] text-xs font-semibold text-[#444652]">
+              <tr>
+                <th class="px-3 py-2.5">No. Anggota</th>
+                <th class="px-3 py-2.5">Nama Lengkap</th>
+                <th class="px-3 py-2.5">Status</th>
+                <th class="px-3 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#C4C6D4]">
+              {% for m in members %}
+              <tr>
+                <td class="px-3 py-2.5 font-mono text-xs">{{ m.member_number or "-" }}</td>
+                <td class="px-3 py-2.5 font-semibold">{{ m.full_name }}</td>
+                <td class="px-3 py-2.5 text-xs font-semibold">{{ m.status }}</td>
+                <td class="px-3 py-2.5 text-right space-x-2">
+                  <button
+                    type="button"
+                    hx-get="/petugas/anggota/{{ m.id }}/ringkasan"
+                    hx-target="#detail-anggota-panel"
+                    class="px-2.5 py-1 rounded border border-[#002875] text-[#002875] text-xs font-semibold"
+                  >
+                    Saldo &amp; Riwayat
+                  </button>
+                  <button
+                    type="button"
+                    hx-post="/petugas/anggota/{{ m.id }}/hapus"
+                    hx-target="#petugas-feedback"
+                    hx-confirm="Nonaktifkan anggota ini?"
+                    class="px-2.5 py-1 rounded bg-[#FFDAD6] text-[#93000A] text-xs font-semibold"
+                  >
+                    Nonaktifkan
+                  </button>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="4" class="px-3 py-5 text-center text-xs text-[#444652]">Tidak ada data anggota yang cocok.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div id="detail-anggota-panel" class="mt-4"></div>
+      </section>
+
+      <!-- 2. Transaksi Loket & Antrean Validasi Pengajuan Mandiri -->
+      <section id="loket-validasi" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-4 bg-white border border-[#C4C6D4] rounded-md p-5">
+          <h2 class="text-base font-bold text-[#1A1B21] mb-3">Transaksi Loket Langsung</h2>
+          <form hx-post="/petugas/transaksi" hx-target="#petugas-feedback" class="flex flex-col gap-3 text-xs">
+            <label class="flex flex-col gap-1 font-semibold">
+              <span>Jenis Transaksi</span>
+              <select name="jenis" class="rounded border-[#C4C6D4] text-sm">
+                <option value="deposit">Setoran (DEPOSIT)</option>
+                <option value="withdraw">Penarikan (WITHDRAWAL)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 font-semibold">
+              <span>ID Anggota</span>
+              <input type="number" name="member_id" min="1" required class="rounded border-[#C4C6D4] font-mono text-sm">
+            </label>
+            <label class="flex flex-col gap-1 font-semibold">
+              <span>Jenis Simpanan</span>
+              <select name="savings_type" class="rounded border-[#C4C6D4] text-sm">
+                <option value="SUKARELA">SUKARELA</option>
+                <option value="WAJIB">WAJIB</option>
+                <option value="POKOK">POKOK</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 font-semibold">
+              <span>Nominal (Rupiah bulat)</span>
+              <input type="number" name="amount" min="1" step="1" required class="rounded border-[#C4C6D4] font-mono text-sm">
+            </label>
+            <button type="submit" class="mt-1 py-2 px-4 rounded bg-[#002875] text-white text-sm font-semibold">
+              Proses Transaksi Loket
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-8 bg-white border border-[#C4C6D4] rounded-md p-5">
+          <h2 class="text-base font-bold text-[#1A1B21] mb-3">Antrean Pengajuan Transaksi (PENDING)</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-[#F4F3FC] border-b border-[#C4C6D4] text-xs font-semibold text-[#444652]">
+                <tr>
+                  <th class="px-3 py-2.5">ID</th>
+                  <th class="px-3 py-2.5">Member ID</th>
+                  <th class="px-3 py-2.5">Jenis</th>
+                  <th class="px-3 py-2.5">Simpanan</th>
+                  <th class="px-3 py-2.5 text-right">Nominal</th>
+                  <th class="px-3 py-2.5 text-right">Validasi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#C4C6D4]">
+                {% for req in antrean_pengajuan %}
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">#{{ req.id }}</td>
+                  <td class="px-3 py-2.5 font-mono text-xs">{{ req.member_id }}</td>
+                  <td class="px-3 py-2.5 font-semibold">{{ req.transaction_type }}</td>
+                  <td class="px-3 py-2.5">{{ req.savings_type }}</td>
+                  <td class="px-3 py-2.5 font-mono text-right font-semibold">{{ req.amount | rupiah }}</td>
+                  <td class="px-3 py-2.5 text-right">
+                    <div class="inline-flex flex-wrap justify-end gap-1.5">
+                      <button
+                        type="button"
+                        hx-post="/petugas/pengajuan/{{ req.id }}/approve"
+                        hx-target="#petugas-feedback"
+                        class="px-2.5 py-1 rounded bg-[#106C3D] text-white text-xs font-semibold"
+                      >
+                        Setujui
+                      </button>
+                      <form hx-post="/petugas/pengajuan/{{ req.id }}/reject" hx-target="#petugas-feedback" class="inline-flex items-center gap-1">
+                        <input type="text" name="reason" placeholder="Alasan tolak..." class="rounded border-[#C4C6D4] text-xs px-2 py-1 w-32">
+                        <button type="submit" class="px-2.5 py-1 rounded bg-[#BA1A1A] text-white text-xs font-semibold">
+                          Tolak
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="6" class="px-3 py-5 text-center text-xs text-[#444652]">Tidak ada pengajuan menunggu validasi.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Audit Log -->
+      <section id="audit-log" class="bg-white border border-[#C4C6D4] rounded-md p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 class="text-lg font-bold text-[#1A1B21]">Audit Log Operasional</h2>
+          <form method="get" action="/petugas" class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="text" name="audit_entity" value="{{ audit_entity }}" placeholder="Entity (mis. savings_request)" class="rounded border-[#C4C6D4] px-2.5 py-1.5">
+            <input type="text" name="audit_action" value="{{ audit_action }}" placeholder="Action (mis. APPROVE_REQUEST)" class="rounded border-[#C4C6D4] px-2.5 py-1.5">
+            <button type="submit" class="px-3 py-1.5 rounded bg-[#002875] text-white font-semibold">Filter</button>
+          </form>
+        </div>
+
+        {% if audit_terbatas %}
+        <p class="text-xs text-[#78350F] bg-[#FEF3C7] px-3 py-2 rounded">
+          Peran Anda tidak memiliki izin melihat audit log (<code>audit.view</code>).
+        </p>
+        {% else %}
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#F4F3FC] border-b border-[#C4C6D4] font-semibold text-[#444652]">
+              <tr>
+                <th class="px-3 py-2">Waktu</th>
+                <th class="px-3 py-2">Aktor</th>
+                <th class="px-3 py-2">Action</th>
+                <th class="px-3 py-2">Entity</th>
+                <th class="px-3 py-2">Detail Baru</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#C4C6D4]">
+              {% for log in audit_items %}
+              <tr>
+                <td class="px-3 py-2 font-mono text-[#444652]">{{ log.created_at[:19] if log.created_at is string else log.created_at }}</td>
+                <td class="px-3 py-2 font-semibold">{{ log.actor_username }} (#{{ log.user_id }})</td>
+                <td class="px-3 py-2 font-mono">{{ log.action }}</td>
+                <td class="px-3 py-2 font-mono">{{ log.entity }} #{{ log.entity_id }}</td>
+                <td class="px-3 py-2 font-mono break-all max-w-md">{{ log.new_value }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="px-3 py-5 text-center text-[#444652]">Belum ada catatan audit log.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+</body>
+</html>
