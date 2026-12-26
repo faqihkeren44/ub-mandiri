@@ -20,6 +20,16 @@ app.include_router(anggota_router.router)
 app.include_router(petugas_router.router)
 
 
+def ambil_dkm():
+    r = httpx.get(f"{API_URL}/dkm-groups", timeout=15.0)
+    return r.json() if r.is_success else []
+
+def tampil_register(request: Request, error: str | None = None):
+    return templates.TemplateResponse(
+        request, "register.html", {"dkm_groups": ambil_dkm(), "error": error})
+
+
+
 @app.get("/")
 def beranda(request: Request):
     return templates.TemplateResponse(
@@ -89,29 +99,31 @@ def logout():
 
 @app.get("/register")
 def register_page(request: Request):
-    return templates.TemplateResponse(request, "register.html")
+    return tampil_register(request)
 
 
 @app.post("/register")
 def register(
     request: Request,
-    full_name: str = Form(),
-    identity_number: str = Form(),
-    password: str = Form(),
+    full_name: str = Form(), identity_number: str = Form(),
+    family_card_number: str = Form(), birth_place: str = Form(),
+    birth_date: str = Form(), spouse_name: str = Form(),
+    occupation: str = Form(), dkm_group_id: int = Form(),
+    address: str = Form(), phone_number: str = Form(),
+    password: str = Form(), password_confirm: str = Form(),
+    consent: bool = Form(False),
 ):
-    r = httpx.post(
-        f"{API_URL}/members/register",
-        json={
-            "full_name": full_name,
-            "identity_number": identity_number,
-            "password": password,
-        },
-        timeout=15.0,
-    )
+    if password != password_confirm:
+        return tampil_register(request, "Konfirmasi password tidak cocok")
+    payload = {
+        "full_name": full_name, "identity_number": identity_number,
+        "family_card_number": family_card_number, "birth_place": birth_place,
+        "birth_date": birth_date, "spouse_name": spouse_name,
+        "occupation": occupation, "dkm_group_id": dkm_group_id,
+        "address": address, "phone_number": phone_number,
+        "password": password, "consent": consent,
+    }
+    r = httpx.post(f"{API_URL}/members/register", json=payload, timeout=15.0)
     if not r.is_success:
-        return templates.TemplateResponse(
-            request,
-            "register.html",
-            {"error": extract_detail(r, "Gagal mendaftar")},
-        )
+        return tampil_register(request, extract_detail(r, "Gagal mendaftar"))
     return RedirectResponse("/login?registered=1", status_code=303)
