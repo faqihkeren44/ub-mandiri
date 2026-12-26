@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 from app.core.exceptions import AppError
-from app.routers import auth, members, savings, audit
+from app.routers import auth, dkm_groups, members, savings, audit
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +15,7 @@ app.include_router(auth.router)
 app.include_router(members.router)
 app.include_router(savings.router)
 app.include_router(audit.router)
+app.include_router(dkm_groups.router)
 
 
 @app.exception_handler(AppError)

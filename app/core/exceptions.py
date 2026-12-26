@@ -59,3 +59,6 @@ class RoleNotAssignedError(AppError):
 
 class LastSuperadminError(AppError):
     pass
+
+class DkmGroupNotFoundError(AppError):
+    pass
