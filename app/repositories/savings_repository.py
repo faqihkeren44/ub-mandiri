@@ -4,12 +4,6 @@ from sqlalchemy.orm import Session
 from app.models.savings import SavingsRecord
 from app.models.enums import SavingsType, TransactionType
 
-def create(db: Session, record: SavingsRecord) -> SavingsRecord:
-    db.add(record)
-    db.commit()
-    db.refresh(record)
-    return record
-
 ZERO = Decimal("0")
 
 def get_balance(db: Session, member_id: int, savings_type: SavingsType) -> Decimal:

@@ -53,7 +53,7 @@ def register_member(db: Session, data: MemberCreate) -> Member:
         raise
 
 def list_pending_members(db: Session) -> list[Member]:
-    return member_repository.list_by_status(db, "PENDING")
+    return member_repository.list_by_status(db, MemberStatus.PENDING)
 
 def generate_member_number(db: Session) -> str:
     year = datetime.now(timezone.utc).year

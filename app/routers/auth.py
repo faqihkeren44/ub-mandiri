@@ -10,9 +10,6 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=LoginResponse)
 def login(data: LoginRequest, db: Session = Depends(get_db)):
-    try:
-        user = auth_service.authenticate_user(db, data.username, data.password)
-    except ValueError as e:
-        raise HTTPException(status_code=401, detail=str(e))
+    user = auth_service.authenticate_user(db, data.username, data.password)
     token = create_access_token(subject=str(user.id))
     return LoginResponse(access_token=token)

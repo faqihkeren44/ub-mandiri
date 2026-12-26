@@ -52,7 +52,4 @@ def approve(member_id: int, db: Session = Depends(get_db), user_id: int = Depend
 
 @router.post("/{member_id}/reject", response_model=MemberOut)
 def reject(member_id: int, db: Session = Depends(get_db), user_id: int = Depends(require_permission("members.reject"))):
-    try:
-        return member_service.reject_member(db, member_id, actor_user_id=user_id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    return member_service.reject_member(db, member_id, actor_user_id=user_id)
