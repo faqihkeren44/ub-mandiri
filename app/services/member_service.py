@@ -9,38 +9,44 @@ from app.models.enums import MemberStatus
 from app.models.member import Member
 from app.models.role import Role, user_roles
 from app.models.user import User
-from app.repositories import audit_log_repository, member_repository
+from app.repositories import audit_log_repository, member_repository, user_repository, dkm_group_repository
 from app.schemas.member import MemberCreate
 from app.core.exceptions import (
     DuplicateIdentityNumberError,
     DuplicateUsernameError,
     MemberNotFoundError,
     MemberAlreadyProcessedError,
+    DkmGroupNotFoundError
 )
 
 def register_member(db: Session, data: MemberCreate) -> Member:
     if member_repository.get_by_identity_number(db, data.identity_number):
         raise DuplicateIdentityNumberError("Nomor identitas sudah terdaftar")
-    username = getattr(data, "username", None) or data.identity_number
-    if db.query(User).filter(User.username == username).first():
+    if user_repository.get_by_username(db, data.identity_number):
         raise DuplicateUsernameError("Username sudah terdaftar")
+    if dkm_group_repository.get_active(db, data.dkm_group_id) is None:
+        raise DkmGroupNotFoundError("Kelompok DKM tidak ditemukan")
 
     try:
-        user = User(username=username, hashed_password=hash_password(data.password))
+        user = User(username=data.identity_number, hashed_password=hash_password(data.password))
         db.add(user)
         db.flush()
 
-        role_anggota = db.query(Role).filter(Role.code == "ANGGOTA").first()
-        if role_anggota is not None:
-            db.execute(user_roles.insert().values(user_id=user.id, role_id=role_anggota.id))
+        role = db.query(Role).filter(Role.code == "ANGGOTA").first()
+        if role is not None:
+            db.execute(user_roles.insert().values(user_id=user.id, role_id=role.id))
 
-        member = Member(
+        now = datetime.now(timezone.utc)
+        member = member_repository.create(db, Member(
             user_id=user.id,
-            full_name=data.full_name,
-            identity_number=data.identity_number,
             status=MemberStatus.PENDING,
-        )
-        member = member_repository.create(db, member)
+            consented_at=now,
+            **data.model_dump(exclude={"password", "consent"}),
+        ))
+        # id baru tersedia setelah flush di repository
+        member.registration_code = f"REG-{now.year}-{member.id:04d}"
+        db.flush()
+
         audit_log_repository.create(
             db, user_id=user.id, action="REGISTER", entity="member", entity_id=member.id,
             new_value={"status": MemberStatus.PENDING.value},
