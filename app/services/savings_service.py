@@ -2,7 +2,7 @@ from decimal import Decimal
 from dataclasses import dataclass
 from sqlalchemy.orm import Session
 from app.models.savings import SavingsRecord
-from app.models.enums import SavingsType, TransactionType, MemberStatus
+from app.models.enums import NON_WITHDRAWABLE, SavingsType, TransactionType, MemberStatus
 from app.repositories import member_repository, savings_repository, audit_log_repository
 from app.core.exceptions import (
     MemberNotActiveError,
@@ -67,8 +67,8 @@ def apply_withdrawal(db, member_id: int, savings_type: SavingsType, amount: Deci
     member = member_repository.get_by_id_for_update(db, member_id)
     if member is None or member.status != MemberStatus.ACTIVE or member.deleted_at is not None:
         raise MemberNotActiveError("Anggota tidak aktif atau tidak ditemukan")
-    if savings_type == SavingsType.WAJIB:
-        raise WithdrawalNotAllowedError("Simpanan wajib tidak bisa ditarik")
+    if savings_type in NON_WITHDRAWABLE:
+        raise WithdrawalNotAllowedError(f"Simpanan {savings_type.value.lower()} tidak bisa ditarik")
 
     balance = savings_repository.get_balance(db, member.id, savings_type)
     if amount > balance:

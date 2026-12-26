@@ -5,6 +5,8 @@ class SavingsType(str, enum.Enum):
     WAJIB = "WAJIB"
     SUKARELA = "SUKARELA"
 
+NON_WITHDRAWABLE = frozenset({SavingsType.POKOK, SavingsType.WAJIB})
+
 class TransactionType(str, enum.Enum):
     DEPOSIT = "DEPOSIT"
     WITHDRAWAL = "WITHDRAWAL"

@@ -5,7 +5,7 @@ from app.core.exceptions import (
     MemberNotActiveError, WithdrawalNotAllowedError, InsufficientBalanceError,
     SavingsRequestNotFoundError, SavingsRequestAlreadyProcessedError, SelfApprovalNotAllowedError,
 )
-from app.models.enums import MemberStatus, RequestStatus, SavingsType, TransactionType
+from app.models.enums import NON_WITHDRAWABLE, MemberStatus, RequestStatus, SavingsType, TransactionType
 from app.models.savings_request import SavingsRequest
 from app.repositories import (
     member_repository, savings_repository, savings_request_repository, audit_log_repository,
@@ -25,8 +25,8 @@ def create_own_request(db, actor_user_id: int, transaction_type: TransactionType
         if transaction_type == TransactionType.WITHDRAWAL:
             # Fail-fast demi pengalaman pengguna. BUKAN pengecekan yang sah:
             # pengecekan sah (dengan row lock) terjadi saat petugas menyetujui.
-            if savings_type == SavingsType.WAJIB:
-                raise WithdrawalNotAllowedError("Simpanan wajib tidak bisa ditarik")
+            if savings_type in NON_WITHDRAWABLE:
+                raise WithdrawalNotAllowedError(f"Simpanan {savings_type.value.lower()} tidak bisa ditarik")
             if amount > savings_repository.get_balance(db, member.id, savings_type):
                 raise InsufficientBalanceError("Saldo tidak mencukupi")
 
